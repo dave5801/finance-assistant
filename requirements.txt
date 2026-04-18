@@ -1,0 +1,5 @@
+pandas>=2.2.0
+langchain>=1.2.0
+langchain-ollama>=1.1.0
+faiss-cpu>=1.8.0
+streamlit>=1.44.0

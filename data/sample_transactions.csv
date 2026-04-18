@@ -1,0 +1,36 @@
+date,description,amount,category
+2026-01-02,Payroll,3200,Income
+2026-01-03,Whole Foods,-84.21,Groceries
+2026-01-04,Uber,-23.50,Transport
+2026-01-05,Netflix,-15.49,subscriptions
+2026-01-07,Rent,-1450,Rent
+2026-01-09,Starbucks,-8.75,
+2026-01-10,Amazon,-132.40,Shopping
+2026-01-12,Shell Gas,-46.32,gas
+2026-01-14,Chipotle,-18.60,food
+2026-01-16,Comcast,-79.99,Utilities
+2026-01-20,Walgreens,-24.18,medical
+2026-01-28,Delta Airlines,-420.00,Travel
+2026-02-01,Payroll,3200,Income
+2026-02-02,Trader Joe's,-97.16,Grocery
+2026-02-03,Lyft,-19.70,
+2026-02-04,Spotify,-10.99,Entertainment
+2026-02-07,Rent,-1450,Housing
+2026-02-08,DoorDash,-41.38,
+2026-02-11,Apple,-899.00,shopping
+2026-02-13,Verizon,-88.77,bills
+2026-02-18,CVS,-31.14,healthcare
+2026-02-21,Movie Theater,-27.50,Fun
+2026-02-24,Airbnb,-610.00,travel
+2026-03-01,Payroll,3200,Income
+2026-03-02,Costco,-143.82,
+2026-03-05,Uber Eats,-52.10,
+2026-03-07,Rent,-1450,Rent
+2026-03-09,Chevron,-57.28,Transportation
+2026-03-11,Disney+,-12.99,Subscriptions
+2026-03-15,Best Buy,-260.00,Shopping
+2026-03-18,Water Utility,-65.12,
+2026-03-20,Dentist,-240.00,Healthcare
+2026-03-23,Target,-94.55,shopping
+2026-03-26,Hotel Stay,-380.00,Travel
+2026-03-28,Coffee Shop,-12.45,Food
