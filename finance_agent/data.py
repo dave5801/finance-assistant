@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
+import re
 
 import pandas as pd
 
@@ -121,6 +122,9 @@ class FinanceDataManager:
         frame["category"] = frame["category"].fillna("").astype(str).str.strip()
 
         frame = frame.dropna(subset=["date", "amount"]).copy()
+        # Merchant normalization gives downstream analytics a stable label for
+        # grouping similar transactions across months.
+        frame["merchant"] = frame["description"].apply(self._normalize_merchant)
         # Category cleanup is applied row-by-row because we may infer a category
         # from the transaction description when the CSV category is missing.
         frame["category"] = frame.apply(self._normalize_category_row, axis=1)
@@ -151,6 +155,18 @@ class FinanceDataManager:
         if row.get("amount", 0) > 0:
             return "income"
         return "uncategorized"
+
+    def _normalize_merchant(self, description: str) -> str:
+        """Convert raw merchant text into a simpler grouping key.
+
+        This is intentionally rule-based and transparent. It strips punctuation,
+        collapses whitespace, and removes standalone numbers so recurring
+        detection can group similar merchants more reliably.
+        """
+        cleaned = re.sub(r"[^a-zA-Z0-9\s]+", " ", description.lower())
+        cleaned = re.sub(r"\b\d+\b", " ", cleaned)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        return cleaned or "unknown merchant"
 
     def spending_frame(
         self,

@@ -28,6 +28,7 @@ finance/
 ├── tests/
 │   ├── test_budget_tools.py
 │   └── test_date_utils.py
+│   └── test_recurring_tools.py
 ├── requirements.txt
 └── README.md
 ```
@@ -90,6 +91,7 @@ The web UI includes:
 - spending charts
 - anomaly and top-expense tables
 - monthly budget management and budget status
+- recurring transaction detection
 - goal management
 - a chat interface backed by the same LangChain + Ollama agent
 
@@ -135,6 +137,12 @@ How much did I spend on food last month?
 
 ```text
 /budgets
+```
+
+- Show recurring transactions:
+
+```text
+/recurring
 ```
 
 - Show recent conversation memory:
@@ -196,6 +204,7 @@ The agent can call these tools:
 - `detect_anomalies()`
 - `get_top_expenses(n)`
 - `get_budget_status(category, month)`
+- `detect_recurring_transactions(min_occurrences)`
 
 ### Agent Layer
 

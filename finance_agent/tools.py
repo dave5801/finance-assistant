@@ -182,6 +182,80 @@ class FinanceTools:
 
         return json.dumps({"budget_status": status_rows}, indent=2)
 
+    def detect_recurring_transactions(self, min_occurrences: int = 2) -> str:
+        """Identify merchants that recur with a reasonably stable cadence.
+
+        The detector groups transactions by normalized merchant and direction
+        (income vs expense), then looks for repeated dates with similar
+        intervals. This keeps the output deterministic and inspectable.
+        """
+        frame = self.data_manager.dataframe.copy()
+        if frame.empty:
+            return json.dumps({"recurring_transactions": []}, indent=2)
+
+        frame["direction"] = frame["amount"].apply(lambda value: "income" if value > 0 else "expense")
+        recurring_rows = []
+
+        grouped = frame.groupby(["merchant", "direction"], as_index=False)
+        for (_, _), group in grouped:
+            ordered = group.sort_values("date").copy()
+            occurrences = len(ordered)
+            if occurrences < min_occurrences:
+                continue
+
+            date_deltas = ordered["date"].diff().dropna().dt.days
+            if date_deltas.empty:
+                continue
+
+            median_interval = float(date_deltas.median())
+            if not 5 <= median_interval <= 40:
+                continue
+
+            interval_spread = float(date_deltas.max() - date_deltas.min())
+            if interval_spread > 10:
+                continue
+
+            amount_series = ordered["amount"].abs()
+            mean_amount = float(amount_series.mean())
+            if mean_amount == 0:
+                continue
+
+            amount_deviation_ratio = float((amount_series.max() - amount_series.min()) / mean_amount)
+            if amount_deviation_ratio > 0.25:
+                continue
+
+            cadence = self._classify_cadence(median_interval)
+            recurring_rows.append(
+                {
+                    "merchant": ordered["merchant"].iloc[0],
+                    "description_examples": ordered["description"].head(2).tolist(),
+                    "category": ordered["category"].mode().iloc[0] if not ordered["category"].mode().empty else "",
+                    "direction": ordered["direction"].iloc[0],
+                    "occurrences": int(occurrences),
+                    "average_amount": round(mean_amount, 2),
+                    "average_interval_days": round(median_interval, 1),
+                    "cadence": cadence,
+                    "last_seen": ordered["date"].max().strftime("%Y-%m-%d"),
+                }
+            )
+
+        recurring_rows = sorted(
+            recurring_rows,
+            key=lambda item: (item["direction"], -item["occurrences"], -item["average_amount"], item["merchant"]),
+        )
+        return json.dumps({"recurring_transactions": recurring_rows}, indent=2)
+
+    @staticmethod
+    def _classify_cadence(interval_days: float) -> str:
+        """Map an average interval into a human-readable cadence label."""
+        if 6 <= interval_days <= 8:
+            return "weekly"
+        if 13 <= interval_days <= 16:
+            return "biweekly"
+        if 25 <= interval_days <= 35:
+            return "monthly"
+        return "recurring"
+
     def as_langchain_tools(self) -> list[StructuredTool]:
         """Wrap Python methods as LangChain tools with names and descriptions.
 
@@ -235,6 +309,14 @@ class FinanceTools:
                 description=(
                     "Compare actual spending against saved monthly budgets for one or all categories. "
                     "Use this for budget, overspending, or category limit questions."
+                ),
+            ),
+            StructuredTool.from_function(
+                func=self.detect_recurring_transactions,
+                name="detect_recurring_transactions",
+                description=(
+                    "Detect merchants or income sources that recur on a regular cadence. "
+                    "Use this for subscriptions, fixed costs, payroll, or recurring charge questions."
                 ),
             ),
         ]

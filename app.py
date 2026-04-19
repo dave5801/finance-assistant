@@ -189,13 +189,14 @@ def render_goal_panel(agent: PersonalFinanceAgent) -> None:
 
 
 def render_tables(agent: PersonalFinanceAgent) -> None:
-    """Render anomaly, top-expense, and budget tables using the tool layer."""
+    """Render anomaly, top-expense, budget, and recurring tables using the tool layer."""
     tools = agent.finance_tools
     anomalies = json.loads(tools.detect_anomalies()).get("anomalies", [])
     top_expenses = json.loads(tools.get_top_expenses(5)).get("top_expenses", [])
     budget_status = json.loads(tools.get_budget_status()).get("budget_status", [])
+    recurring = json.loads(tools.detect_recurring_transactions()).get("recurring_transactions", [])
 
-    table_col_1, table_col_2, table_col_3 = st.columns(3)
+    table_col_1, table_col_2 = st.columns(2)
 
     with table_col_1:
         st.subheader("Anomalies")
@@ -211,12 +212,21 @@ def render_tables(agent: PersonalFinanceAgent) -> None:
         else:
             st.caption("No expense data available.")
 
-    with table_col_3:
+    lower_col_1, lower_col_2 = st.columns(2)
+
+    with lower_col_1:
         st.subheader("Budget status")
         if budget_status:
             st.dataframe(pd.DataFrame(budget_status), use_container_width=True)
         else:
             st.caption("No budget data available yet.")
+
+    with lower_col_2:
+        st.subheader("Recurring transactions")
+        if recurring:
+            st.dataframe(pd.DataFrame(recurring), use_container_width=True)
+        else:
+            st.caption("No recurring transactions detected.")
 
 
 def render_chat(agent: PersonalFinanceAgent) -> None:

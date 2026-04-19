@@ -34,7 +34,7 @@ SYSTEM_PROMPT = dedent(
     - Always use tools for numeric, category, trend, anomaly, or expense-list questions.
     - Do not invent transaction totals.
     - Give concise answers with a direct result first, then short reasoning, then practical recommendations if useful.
-    - If the user asks for overspending advice, inspect category totals, monthly trend, anomalies, and budget status before answering.
+    - If the user asks for overspending advice, inspect category totals, monthly trend, anomalies, budget status, and recurring transactions before answering.
     - Use the memory context and dataset context included in the user message.
     - If resolved date guidance is included in the user message, use those exact dates when calling tools.
     - If a timeframe like "last month" appears and no resolved date guidance is provided, infer the relevant dates from the dataset context and explain the assumption if needed.

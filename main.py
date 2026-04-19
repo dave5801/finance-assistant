@@ -36,7 +36,7 @@ def print_welcome() -> None:
     """Show a short help message when the CLI starts."""
     print("Personal Finance Assistant")
     print("Type finance questions in plain English.")
-    print("Commands: /goal <text>, /goals, /budget <category> <amount>, /budgets, /history, exit")
+    print("Commands: /goal <text>, /goals, /budget <category> <amount>, /budgets, /recurring, /history, exit")
 
 
 def main() -> None:
@@ -105,6 +105,11 @@ def main() -> None:
                     print(f"- {category}: ${amount:,.2f}")
             else:
                 print("Assistant: No budgets saved yet.")
+            continue
+
+        if user_input == "/recurring":
+            print("Assistant: Recurring transactions:")
+            print(agent.finance_tools.detect_recurring_transactions())
             continue
 
         # Normal user questions are delegated to the finance agent.
